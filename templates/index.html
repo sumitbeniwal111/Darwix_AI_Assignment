@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Empathy Engine</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e4e4e7;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --happy: #22c55e;
+      --frustrated: #ef4444;
+      --neutral: #94a3b8;
+      --surprised: #f59e0b;
+      --concerned: #a78bfa;
+      --inquisitive: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .example-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .example-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button[type="submit"]:hover { background: var(--accent-hover); }
+
+    .error {
+      color: var(--frustrated);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .emotion-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .emotion-happy { background: rgba(34, 197, 94, 0.15); color: var(--happy); }
+    .emotion-frustrated { background: rgba(239, 68, 68, 0.15); color: var(--frustrated); }
+    .emotion-neutral { background: rgba(148, 163, 184, 0.15); color: var(--neutral); }
+    .emotion-surprised { background: rgba(245, 158, 11, 0.15); color: var(--surprised); }
+    .emotion-concerned { background: rgba(167, 139, 250, 0.15); color: var(--concerned); }
+    .emotion-inquisitive { background: rgba(56, 189, 248, 0.15); color: var(--inquisitive); }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .params {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .param {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .param-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .param-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+      color: var(--accent);
+    }
+
+    .description {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 0.5rem;
+      border-radius: 8px;
+    }
+
+    .intensity-bar {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 3px;
+      margin-top: 0.5rem;
+      overflow: hidden;
+    }
+
+    .intensity-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>The Empathy Engine</h1>
+      <p>Emotion-aware text-to-speech that gives AI a human voice</p>
+    </header>
+
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+    <div class="card">
+      <form method="post" action="/synthesize">
+        <label for="text">Enter your text</label>
+        <textarea id="text" name="text" placeholder="Type something emotional...">{% if result %}{{ result.text }}{% endif %}</textarea>
+        <div class="examples">
+          <button type="button" class="example-btn" onclick="setExample('This is the best news ever! I am so thrilled and excited!')">Happy</button>
+          <button type="button" class="example-btn" onclick="setExample('I am really frustrated and disappointed with this terrible service.')">Frustrated</button>
+          <button type="button" class="example-btn" onclick="setExample('Your order has been processed and will arrive in 3-5 business days.')">Neutral</button>
+          <button type="button" class="example-btn" onclick="setExample('Wow! That is absolutely incredible and unbelievable!')">Surprised</button>
+          <button type="button" class="example-btn" onclick="setExample('I am worried and concerned about this issue with my account.')">Concerned</button>
+          <button type="button" class="example-btn" onclick="setExample('How can I reset my password? What should I do next?')">Inquisitive</button>
+        </div>
+        <button type="submit">Synthesize Speech</button>
+      </form>
+    </div>
+
+  {% if result %}
+    <div class="card">
+      <div class="result-header">
+        <span class="emotion-badge emotion-{{ result.emotion }}">{{ result.emotion }}</span>
+        <span style="color: var(--muted); font-size: 0.85rem;">
+          Intensity: {{ result.intensity }} &middot; Confidence: {{ result.confidence }}
+        </span>
+      </div>
+
+      <div class="intensity-bar">
+        <div class="intensity-fill" data-pct="{{ (result.intensity * 100)|int }}"></div>
+      </div>
+
+      <div class="params">
+        <div class="param">
+          <div class="param-label">Rate</div>
+          <div class="param-value">{{ result.rate }}</div>
+        </div>
+        <div class="param">
+          <div class="param-label">Pitch</div>
+          <div class="param-value">{{ result.pitch }}</div>
+        </div>
+        <div class="param">
+          <div class="param-label">Volume</div>
+          <div class="param-value">{{ result.volume }}</div>
+        </div>
+      </div>
+
+      <p class="description">{{ result.description }}</p>
+      <p style="font-size: 0.85rem; color: var(--muted);">Voice: {{ result.voice }}</p>
+
+      <audio controls autoplay>
+        <source src="{{ result.audio_url }}" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+    </div>
+  {% endif %}
+
+    <footer>
+      AI Assignment by Sumit
+    </footer>
+  </div>
+
+  <script>
+    function setExample(text) {
+      document.getElementById('text').value = text;
+    }
+
+    document.querySelectorAll('.intensity-fill[data-pct]').forEach(function (el) {
+      el.style.width = el.dataset.pct + '%';
+    });
+  </script>
+</body>
+</html>
